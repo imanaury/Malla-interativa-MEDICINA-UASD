@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Medicina</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#f1f5f9;
+  margin:0;
+  text-align:center;
+}
+
+h1{color:#1e3a8a;}
+h2{color:#2563eb;}
+.sub{color:#6b7280;}
+
+.bloque{
+  margin-top:30px;
+}
+
+.bloque h2{
+  margin-bottom:10px;
+}
+
+.semestre{
+  background:white;
+  margin:15px auto;
+  padding:15px;
+  border-radius:15px;
+  width:90%;
+  max-width:500px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.semestre h3{
+  color:#1d4ed8;
+}
+
+.materia{
+  margin:6px 0;
+  padding:10px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* COLORES LISOS */
+.aprobada{
+  background:#22c55e;
+  color:white;
+}
+
+.disponible{
+  background:#d1d5db;
+}
+
+.bloqueada{
+  background:#9ca3af;
+  color:white;
+  opacity:0.6;
+  cursor:not-allowed;
+}
+
+#progreso{
+  margin:15px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Medicina Básica</h1>
+<h2>MANAURI AYBAR</h2>
+<div class="sub">UASD</div>
+
+<div id="progreso">Progreso: 0%</div>
+
+<div id="contenedor"></div>
+
+<script>
+
+const materias = [
+
+/* ===== PREMEDICA ===== */
+{n:"Biología Básica",id:"BIO0170",req:[],s:"P1"},
+{n:"Lab Biología Básica",id:"BIO0180",req:[],s:"P1"},
+{n:"Orientación Institucional",id:"DOP1000",req:[],s:"P1"},
+{n:"Filosofía",id:"FIL0110",req:[],s:"P1"},
+{n:"Lengua Española I",id:"LET0110",req:[],s:"P1"},
+{n:"Matemática Básica",id:"MAT0140",req:[],s:"P1"},
+{n:"Química Básica",id:"QUI0140",req:[],s:"P1"},
+{n:"Ciencias Sociales",id:"SOC0100",req:[],s:"P1"},
+{n:"Física Básica",id:"FIS0140",req:[],s:"P1"},
+
+{n:"Biofísica",id:"CFI3150",req:["FIS0140","BIO0170"],s:"P2"},
+{n:"Lab Biofísica",id:"CFI3160",req:["FIS0140","BIO0170"],s:"P2"},
+{n:"Educación Física",id:"EFS0120",req:[],s:"P2"},
+{n:"Historia Dominicana",id:"HIS0110",req:[],s:"P2"},
+{n:"Lengua Española II",id:"LET0120",req:["LET0110"],s:"P2"},
+{n:"Psicología",id:"OSI1510",req:[],s:"P2"},
+{n:"Química Orgánica",id:"QUI1220",req:["QUI0140"],s:"P2"},
+{n:"Vida en Comunidad",id:"SOC1470",req:["SOC0100"],s:"P2"},
+
+{n:"Estructuras Anatómicas",id:"CMO1020",req:["BIO0170"],s:"P3"},
+{n:"Lab Estructuras Anatómicas",id:"CMO1030",req:["BIO0170"],s:"P3"},
+{n:"Bases para el Análisis Biométrico",id:"SAP2090",req:["MAT0140"],s:"P3"},
+{n:"Introducción a la Informática",id:"INF1030",req:["MAT0140"],s:"P3"},
+{n:"Inglés Técnico I",id:"IDI1200",req:["LET0120"],s:"P3"},
+{n:"Historia de la Cultura Universal",id:"HIS2370",req:["HIS0110"],s:"P3"},
+{n:"Antropología Médica",id:"HIS1700",req:["SOC0100"],s:"P3"},
+{n:"Fundamentos de Ética General",id:"FIL1270",req:["FIL0110"],s:"P3"},
+
+{n:"Bases Histológicas",id:"CMO0300",req:["BIO0170"],s:"P4"},
+{n:"Lab Bases Histológicas",id:"CMO0340",req:["BIO0170"],s:"P4"},
+{n:"Fisiología Celular",id:"CFI0160",req:["QUI1220"],s:"P4"},
+{n:"Tecnología de la Información en Salud",id:"SAP2080",req:["INF1030"],s:"P4"},
+{n:"Inglés Técnico II",id:"IDI1270",req:["IDI1200"],s:"P4"},
+{n:"Actividad Física",id:"SAP1150",req:["CMO1020"],s:"P4"},
+{n:"Metodología de la Investigación",id:"SAP1050",req:["FIL0110"],s:"P4"},
+{n:"Salud y Conducta Humana",id:"MED0330",req:["SOC0100"],s:"P4"},
+
+/* ===== MEDICINA ===== */
+{n:"Promoción en Salud",id:"SAP1100",req:["CMO0300"],s:"M1"},
+{n:"Microbiología",id:"MIP1330",req:["BIO0170"],s:"M1"},
+{n:"Introducción a la Clínica",id:"MED3100",req:[],s:"M1"},
+{n:"Anatomía Humana I",id:"CMO3140",req:["CMO1020"],s:"M1"},
+{n:"Lab Anatomía Humana I",id:"CMO3150",req:["CMO1020"],s:"M1"},
+{n:"Histología",id:"CMO2320",req:["CMO0300"],s:"M1"},
+{n:"Lab Histología",id:"CMO2330",req:["CMO0300"],s:"M1"},
+{n:"Embriología",id:"CMO1420",req:["BIO0170"],s:"M1"},
+{n:"Bioquímica I",id:"CFI2330",req:["QUI1220"],s:"M1"},
+{n:"Lab Bioquímica I",id:"CFI2340",req:["QUI1220"],s:"M1"},
+{n:"Genética",id:"CFI1230",req:["BIO0170"],s:"M1"},
+{n:"Lab Genética",id:"CFI1240",req:["BIO0170"],s:"M1"},
+
+{n:"Salud Colectiva",id:"SAP2030",req:["SAP1100"],s:"M2"},
+{n:"Lab Salud Colectiva",id:"SAP3040",req:["SAP1100"],s:"M2"},
+{n:"Parasitología",id:"MIP1240",req:["MIP1330"],s:"M2"},
+{n:"Semiología Médica",id:"MED4740",req:["MED3100"],s:"M2"},
+{n:"Lab Semiología Médica",id:"MED4750",req:["MED3100"],s:"M2"},
+{n:"Psicología Médica",id:"MED1340",req:[],s:"M2"},
+{n:"Anatomía Humana II",id:"CMO3160",req:["CMO3140"],s:"M2"},
+{n:"Lab Anatomía Humana II",id:"CMO3170",req:["CMO3140"],s:"M2"},
+{n:"Fisiología Humana I",id:"CFI3110",req:["CFI2330"],s:"M2"},
+{n:"Lab Fisiología Humana I",id:"CFI3120",req:["CFI2330"],s:"M2"},
+{n:"Bioquímica II",id:"CFI2350",req:["CFI2330"],s:"M2"},
+{n:"Lab Bioquímica II",id:"CFI2360",req:["CFI2330"],s:"M2"},
+
+{n:"Fisiopatología I",id:"CFI1550",req:["CFI2350"],s:"M3"},
+{n:"Gerencia y Políticas de Salud",id:"SAP2380",req:["SAP2030"],s:"M3"},
+{n:"Epidemiología",id:"SAP1160",req:["SAP2030"],s:"M3"},
+{n:"Lab Epidemiología",id:"SAP1170",req:["SAP2030"],s:"M3"},
+{n:"Semiología Quirúrgica",id:"MED3260",req:["MED4740"],s:"M3"},
+{n:"Lab Semiología Quirúrgica",id:"MED3270",req:["MED4740"],s:"M3"},
+{n:"Neuroanatomía",id:"CMO3180",req:["CMO3160"],s:"M3"},
+{n:"Lab Neuroanatomía",id:"CMO3190",req:["CMO3160"],s:"M3"},
+{n:"Anatomía Patológica I",id:"CMO2280",req:["CMO3160"],s:"M3"},
+{n:"Lab Anatomía Patológica I",id:"CMO2290",req:["CMO3160"],s:"M3"},
+{n:"Fisiología Humana II",id:"CFI3130",req:["CFI3110"],s:"M3"},
+{n:"Lab Fisiología Humana II",id:"CFI3140",req:["CFI3110"],s:"M3"},
+
+{n:"Evolución Sociohistórica de la Medicina",id:"SAP3350",req:["SAP1160"],s:"M4"},
+{n:"Asignatura Optativa",id:"MEDZY0",req:[],s:"M4"},
+{n:"Sexología Médica",id:"MED1360",req:["CMO3160"],s:"M4"},
+{n:"Anatomía Patológica II",id:"CMO3210",req:["CMO2280"],s:"M4"},
+{n:"Lab Anatomía Patológica II",id:"CMO3220",req:["CMO2280"],s:"M4"},
+{n:"Farmacología",id:"CFI2460",req:["CFI2350"],s:"M4"},
+{n:"Lab Farmacología",id:"CFI2470",req:["CFI2350"],s:"M4"},
+{n:"Fisiopatología II",id:"CFI1560",req:["CFI1550"],s:"M4"},
+{n:"Lab Fisiopatología II",id:"CFI1570",req:["CFI1550"],s:"M4"},
+{n:"Inmunología General",id:"BAN2180",req:["CFI2350"],s:"M4"}
+
+];
+
+let estado = JSON.parse(localStorage.getItem("estado")) || {};
+
+function aprobado(id){return estado[id]===true;}
+function desbloqueado(m){return m.req.every(r=>aprobado(r));}
+
+function toggle(id){
+ let m=materias.find(x=>x.id===id);
+ if(!desbloqueado(m))return;
+ estado[id]=!estado[id];
+ localStorage.setItem("estado",JSON.stringify(estado));
+ render();
+}
+
+function progreso(){
+ let total=materias.length;
+ let aprobadas=Object.values(estado).filter(v=>v).length;
+ return Math.round((aprobadas/total)*100);
+}
+
+function render(){
+ let cont=document.getElementById("contenedor");
+ cont.innerHTML="";
+
+ function crearBloque(titulo, lista){
+   let bloque=document.createElement("div");
+   bloque.className="bloque";
+   bloque.innerHTML="<h2>"+titulo+"</h2>";
+
+   lista.forEach(s=>{
+     let sem=document.createElement("div");
+     sem.className="semestre";
+     sem.innerHTML="<h3>"+s.nombre+"</h3>";
+
+     materias.filter(m=>m.s===s.id).forEach(m=>{
+       let div=document.createElement("div");
+       div.className="materia";
+
+       if(aprobado(m.id)) div.classList.add("aprobada");
+       else if(!desbloqueado(m)) div.classList.add("bloqueada");
+       else div.classList.add("disponible");
+
+       div.innerText=m.n;
+       div.onclick=()=>toggle(m.id);
+
+       sem.appendChild(div);
+     });
+
+     bloque.appendChild(sem);
+   });
+
+   cont.appendChild(bloque);
+ }
+
+crearBloque("Premédica",[
+ {id:"P1",nombre:"Semestre 1"},
+ {id:"P2",nombre:"Semestre 2"},
+ {id:"P3",nombre:"Semestre 3"},
+ {id:"P4",nombre:"Semestre 4"}
+]);
+
+crearBloque("Medicina",[
+ {id:"M1",nombre:"Semestre 1"},
+ {id:"M2",nombre:"Semestre 2"},
+ {id:"M3",nombre:"Semestre 3"},
+ {id:"M4",nombre:"Semestre 4"}
+]);
+
+document.getElementById("progreso").innerText="Progreso: "+progreso()+"%";
+}
+
+render();
+
+</script>
+
+</body>
+</html>
